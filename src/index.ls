@@ -1,4 +1,7 @@
-parse-csv = (txt) -> if Papa? => Papa.parse(txt).data else [[txt]]
+parse-csv = (txt) ->
+  # a single line without tab is one cell ( as in Excel / Google Sheets ), not split by comma
+  if !/[\t\n\r]/.test(txt) or !Papa? => return [[txt]]
+  Papa.parse(txt).data
 
 parent = (n, s, e) ->
   m = n
@@ -471,15 +474,20 @@ sheet.prototype = Object.create(Object.prototype) <<< do
 
   _to-text: ({sel}) ->
     if !(sel and sel.start) => return ''
-    c = []
     {sc, ec, sr, er} = @_bound {sel}
+    # a single cell on one line copies as its bare text, matching how a single line is pasted
+    if sc == ec and sr == er and typeof(v = @_data[][sr][sc]) != \object =>
+      if !/[\t\n\r]/.test(v = '' + (v ? '')) => return v
+    c = []
     for row from sr to er =>
       r = []
       for col from sc to ec =>
         if !(content = @_data[][row][col])? => content = ''
         # TODO advanced content support
         if typeof(content) == \object => continue
-        r.push ('"' + (('' + content) or '').replace(/"/g,'""') + '"')
+        content = '' + content
+        # quote only when needed
+        r.push(if /[\t\n\r",]/.test(content) => '"' + content.replace(/"/g,'""') + '"' else content)
       c.push r.join(\\t)
     s = c.join(\\n)
     return s

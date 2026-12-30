@@ -1,11 +1,10 @@
 (function(){
   var parseCsv, parent, idxToLabel, labelToIdx, sheet;
   parseCsv = function(txt){
-    if (typeof Papa != 'undefined' && Papa !== null) {
-      return Papa.parse(txt).data;
-    } else {
+    if (!/[\t\n\r]/.test(txt) || (typeof Papa == 'undefined' || Papa === null)) {
       return [[txt]];
     }
+    return Papa.parse(txt).data;
   };
   parent = function(n, s, e){
     var m;
@@ -845,15 +844,20 @@
       };
     },
     _toText: function(arg$){
-      var sel, c, ref$, sc, ec, sr, er, i$, row, r, j$, col, content, s;
+      var sel, ref$, sc, ec, sr, er, v, c, i$, row, r, j$, col, content, s;
       sel = arg$.sel;
       if (!(sel && sel.start)) {
         return '';
       }
-      c = [];
       ref$ = this._bound({
         sel: sel
       }), sc = ref$.sc, ec = ref$.ec, sr = ref$.sr, er = ref$.er;
+      if (sc === ec && sr === er && typeof (v = ((ref$ = this._data)[sr] || (ref$[sr] = []))[sc]) !== 'object') {
+        if (!/[\t\n\r]/.test(v = '' + (v != null ? v : ''))) {
+          return v;
+        }
+      }
+      c = [];
       for (i$ = sr; i$ <= er; ++i$) {
         row = i$;
         r = [];
@@ -865,7 +869,8 @@
           if (typeof content === 'object') {
             continue;
           }
-          r.push('"' + ('' + content || '').replace(/"/g, '""') + '"');
+          content = '' + content;
+          r.push(/[\t\n\r",]/.test(content) ? '"' + content.replace(/"/g, '""') + '"' : content);
         }
         c.push(r.join('\t'));
       }
