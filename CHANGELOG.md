@@ -1,5 +1,13 @@
 # Change Logs
 
+## v0.8.1
+
+ - copying a single cell gives its bare text, and copied cells are quoted only when needed
+   ( containing tab, newline, quote or comma ), so a copied value no longer carries quotes
+   when pasted elsewhere.
+ - pasting a single line without tab puts it into one cell instead of splitting it by comma,
+   as in Excel / Google Sheets.
+
 ## v0.8.0
 
  - add `options` to `cellcfg`: a cell returning a list of options ( `{value, label}` or
